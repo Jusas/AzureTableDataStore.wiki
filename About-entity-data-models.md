@@ -49,6 +49,8 @@ The Azure Table Storage limitations still apply, which in short are:
 
 Note that you may also run into stricter limitations when testing with Azure Storage Emulator - these are not accounted for.
 
+In addition, you cannot have collections that contain `LargeBlob` properties. That is not supported.
+
 ## Blob Storage
 
 Due to the way that the `LargeBlob` blobs are stored in Blob storage, the blob path and file name have some limitations:
