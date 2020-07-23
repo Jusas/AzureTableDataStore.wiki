@@ -30,6 +30,7 @@ public class EntitySubClass
 
 This is a valid model that serializes and deserializes just fine. A few things to note here:
 - The table **RowKey** and **PartitionKey** of the entity have been defined here using the `TableRowKey` and `TablePartitionKey` attributes. This is one way of doing it. You could leave them out and specify the properties that act as RowKey and PartitionKey in the `TableDataStore<MyLittleEntity>` constructor if you wish to keep your entity model clean.
+- When a property is set as Row/PartitionKey it is stored in the table in the RowKey/PartitionKey fields. It is not duplicated as a field. The TableDataStore client will handle the serialization and deserialization to/from the RowKey and PartitionKey table fields to the correct properties in the entity data model.
 - The standard data types that Azure Table Storage supports are naturally supported ([listed in MSFT docs here](https://docs.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model#property-types))
 - Deep structures are supported: you can have properties that are classes, which inside them have properties that are classes and so on.
 - In addition to standard types, collections are also supported: `List<T>` and `Dictionary<T>` have been tested, and whatever Newtonsoft.Json supports should be supported here as well. In practice these are serialized into JSON and stored as a string in the table row.
