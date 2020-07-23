@@ -56,7 +56,7 @@ In addition, you cannot have collections that contain `LargeBlob` properties. Th
 
 Due to the way that the `LargeBlob` blobs are stored in Blob storage, the blob path and file name have some limitations:
 - Blob path cannot exceed 1024 characters (with LargeBlobs note that table name, partition and row keys are included in the blob path)
-- Blob paths should not end with `/` or `.` characters
+- Blob filename should not end with `/` or `.` characters
 
 ## Entities
 
