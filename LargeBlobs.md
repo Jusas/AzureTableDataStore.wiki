@@ -21,7 +21,7 @@ var myEntity = new MyEntity()
     RowKey = "rkey",
     MyBlob = new LargeBlob("myimage.jpeg", new FileStream("files/myimage.jpg", FileMode.Open, FileAccess.Read), "image/jpeg"),
     MySecondBlob = (LargeBlob) null
-}
+};
 
 var store = new TableDataStore<MyEntity>(...);
 await store.InsertAsync(BatchingMode.None, myEntity);
@@ -44,7 +44,7 @@ var myUpdatedEntity = new MyEntity()
     RowKey = "rkey",
     MyBlob = null,
     MySecondBlob = (LargeBlob) null
-}
+};
 
 var store = new TableDataStore<MyEntity>(...);
 await store.MergeAsync(BatchingMode.None, selectMergedPropertiesExpression: null, 
@@ -59,7 +59,8 @@ var myUpdatedEntity = new MyEntity()
     PartitionKey = "pkey",
     RowKey = "rkey",
     MyBlob = new LargeBlob("mynewfile.jpg", new FileStream(...), "image/jpeg")
-}
+};
+
 myUpdatedEntity.MyBlob = new LargeBlob("mynewfile.jpg", new FileStream(...), "image/jpeg");
 await store.MergeAsync(BatchingMode.None, entity => new { entity.MyBlob },
     largeBlobNullBehavior:LargeBlobNullBehavior.IgnoreProperty, myUpdatedEntity);
