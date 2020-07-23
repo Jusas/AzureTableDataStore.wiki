@@ -33,7 +33,7 @@ This is a valid model that serializes and deserializes just fine. A few things t
 - The standard data types that Azure Table Storage supports are naturally supported ([listed in MSFT docs here](https://docs.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model#property-types))
 - Deep structures are supported: you can have properties that are classes, which inside them have properties that are classes and so on.
 - In addition to standard types, collections are also supported: `List<T>` and `Dictionary<T>` have been tested, and whatever Newtonsoft.Json supports should be supported here as well. In practice these are serialized into JSON and stored as a string in the table row.
-- The special `LargeBlob` class represents blobs stored in a linked Azure Blob Storage container, more on that under [LargeBlobs](../LargeBlobs).
+- The special `LargeBlob` class represents blobs stored in a linked Azure Blob Storage container, more on that under [LargeBlobs](LargeBlobs).
 
 # Limitations
 
