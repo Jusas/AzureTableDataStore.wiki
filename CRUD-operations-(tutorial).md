@@ -325,15 +325,18 @@ var entities = await ListAsync();
 Lastly if you wish to "enumerate" through entities, page by page, the EnumerateWithMetadataAsync methods will allow you to do that:
 
 ```CS
-Task EnumerateWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, int entitiesPerPage, 
-    EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, TableContinuationToken continuationToken = null);
-Task EnumerateWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, int entitiesPerPage,
-    EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, TableContinuationToken continuationToken = null);
+Task EnumerateWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, 
+    int entitiesPerPage, EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, 
+    TableContinuationToken continuationToken = null);
+Task EnumerateWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    int entitiesPerPage, EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, 
+    TableContinuationToken continuationToken = null);
 ```
 
 The EnumeratorFunc<DataStoreEntity<TData>> is a delegate that gets called once per page:
 ```CS
-public delegate Task<bool> EnumeratorFunc<T>(List<T> entities, TableContinuationToken continuationToken) where T:new();
+public delegate Task<bool> EnumeratorFunc<T>(List<T> entities, TableContinuationToken continuationToken) 
+    where T:new();
 ```
 
 If the function returns false, the enumeration will stop. If it returns true, the enumeration will continue to the next page.
