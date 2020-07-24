@@ -166,7 +166,7 @@ public class MyEntityType
     public LargeBlob ImageFile { get; set; }
 }
 
-var myEntities = Enumerable.Range(0,150).Select(x => new MyEntityType() 
+var myEntities = Enumerable.Range(0, 150).Select(x => new MyEntityType() 
 {
     Id = $"test{x}",
     Group = "test",
@@ -188,4 +188,33 @@ So let's assume we have the previous 150 entities with blobs in the storage. Now
 Task InsertOrReplaceAsync(BatchingMode batchingMode, params TData[] entities);
 ```
 
-As the name implies we may insert or replace entities with this method. Contrary to the InsertAsync method, this one allows replacing existing entities.
+As the name implies we may insert or replace entities with this method. Contrary to the InsertAsync method, this one allows replacing existing entities. Replacing really works just like insert. It's worth noting that when you replace an entity, `LargeBlob` blobs will also get replaced. If you set a `LargeBlob` property to null, it effectively deletes the existing blob.
+
+Again, when working with `LargeBlob` properties we have the options of `BatchingMode.None` or `BatchingMode.Loose`.
+
+```CS
+var myEntities = Enumerable.Range(0, 10).Select(x => new MyEntityType() 
+{
+    Id = $"test{x}",
+    Group = "test",
+    Value = $"value {x}",
+    ImageFile = new LargeBlob($"entity.png", new FileStream($"files/entity{x}.png", ...), "image/png")
+}).ToArray();
+
+await store.InsertOrReplaceAsync(BatchingMode.Loose, myEntities);
+```
+
+# Merging (updating) entities
+
+Entities can be updated either in full, or you can select only some properties to be updated. We can also use ETags to ensure we're updating the current version (optimistic concurrency). There are two overloads, one that takes the plain `TData` type entities and one that takes `DataStoreEntity<TData>` type entities. This DataStoreEntity wrapper class contains the `ETag` and `Timestamp` properties and that overload is to be used when you want to target specific ETags. Likewise the GetWithMetadataAsync, FindWithMetadataAsync, ListWithMetadataAsync and EnumerateWithMetadataAsync methods return entities wrapped into the `DataStoreEntity<TData>` class.
+
+```CS
+Task MergeAsync(BatchingMode batchingMode, Expression<Func<TData, object>> selectMergedPropertiesExpression, 
+    LargeBlobNullBehavior largeBlobNullBehavior = LargeBlobNullBehavior.IgnoreProperty,
+    params TData[] entities);
+
+Task MergeAsync(BatchingMode batchingMode, Expression<Func<TData, object>> selectMergedPropertiesExpression, 
+    LargeBlobNullBehavior largeBlobNullBehavior = LargeBlobNullBehavior.IgnoreProperty,
+    params DataStoreEntity<TData>[] entities);
+```
+
