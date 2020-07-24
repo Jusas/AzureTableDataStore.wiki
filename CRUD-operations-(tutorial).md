@@ -293,3 +293,94 @@ var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "te
     x => new { x.Text });
 ```
 
+To list all/limited number of entities you may use the ListAsync and ListWithMetadataAsync methods:
+
+```CS
+Task<IList<TData>> ListAsync(Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+Task<IList<DataStoreEntity<TData>>> ListWithMetadataAsync(Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
+```
+
+Example:
+
+```CS
+// Gets ALL the entities in the table.
+var entities = await ListAsync();
+```
+
+Lastly if you wish to "enumerate" through entities, page by page, the EnumerateWithMetadataAsync methods will allow you to do that:
+
+```CS
+Task EnumerateWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, int entitiesPerPage, 
+    EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, TableContinuationToken continuationToken = null);
+Task EnumerateWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, int entitiesPerPage,
+    EnumeratorFunc<DataStoreEntity<TData>> enumeratorFunc, TableContinuationToken continuationToken = null);
+```
+
+The EnumeratorFunc<DataStoreEntity<TData>> is a delegate that gets called once per page:
+```CS
+public delegate Task<bool> EnumeratorFunc<T>(List<T> entities, TableContinuationToken continuationToken) where T:new();
+```
+
+If the function returns false, the enumeration will stop. If it returns true, the enumeration will continue to the next page.
+
+Examples:
+
+```CS
+async Task<bool> MyEnumerator<DataStoreEntity<MyEntityType>>(List<DataStoreEntity<MyEntityType>> entities, 
+    TableContinuationToken continuationToken)
+{
+    foreach(var entity in entities) 
+    {
+        // Do something
+    }
+    // Return true to continue enumeration.
+    // We could for example collect entities from one page of results to display on a web page.
+    // In that case we'd return false, save the TableContinuationToken, and then to get the next page
+    // we could call the EnumerateWithMetadataAsync method using that continuation token.
+    return true;
+}
+
+await store.EnumerateWithMetadataAsync(x => x.Group == "test", 100, MyEnumerator);
+```
+
+Enumeration is useful when you want to do things with a large set of results without actually retrieving them all at once. It can also be used to create paged result sets.
+
+# Counting rows
+
+Since Azure Table Storage does not really provide a simple method to count rows, a workaround has been provided:
+
+```CS
+Task<long> CountRowsAsync();
+Task<long> CountRowsAsync(Expression<Func<TData, bool>> queryExpression);
+```
+
+The methods simply count rows by retrieving results. For large tables this can take a lot of time since each result set can contain a maximum of 1000 entities and therefore for large tables multiple requests have to be made.
+
+
+# Deleting entities
+
+Deleting entities is fairly straightforward. However once again if your entities contain `LargeBlob` properties you need to keep in mind that a deletion requires at least two operations, one to table storage and one to blob storage. As with any other requests, batching is possible and the same limitations with `LargeBlob` properties apply.
+
+```CS
+Task DeleteAsync(BatchingMode batchingMode, params TData[] entities);
+Task DeleteAsync(BatchingMode batchingMode, params (string partitionKey, string rowKey)[] entityIds);
+Task DeleteAsync(BatchingMode batchingMode, Expression<Func<TData, bool>> queryExpression);
+```
+
+Deletion can be done by supplying existing entities to DeleteAsync method. It's notable that the only thing that really matters is that the RowKey and PartitionKey properties of the entities have been set. Alternatively you can just call the method with PartitionKey + RowKey pairs (Tuples). It's also possible to use a query to select the entities to delete - this operation is a convenience method which first performs a query to retrieve the entities and then performs the deletion on those entities.
+
+Examples:
+
+```CS
+// Delete with known partition and row keys
+await store.DeleteAsync(BatchingMode.None, ("test", "test1"), ("test", "test2"));
+
+// Grab some entities and call delete on them
+var someEntities = await store.FindAsync(x => x.Group == "test");
+await store.DeleteAsync(BatchingMode.Loose, someEntities);
+
+// Find and delete - effectively doing exactly the same thing as above.
+await store.DeleteAsync(BatchingMode.Loose, x => x.Group == "test");
+```
+
