@@ -245,9 +245,11 @@ Task<TData> GetAsync(Expression<Func<TData, bool>> queryExpression,
 Task<TData> GetAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
     Expression<Func<TData, object>> selectExpression = null);
 
-Task<DataStoreEntity<TData>> GetWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, 
+Task<DataStoreEntity<TData>> GetWithMetadataAsync(
+    Expression<Func<TData, bool>> queryExpression, 
     Expression<Func<TData, object>> selectExpression = null);
-Task<DataStoreEntity<TData>> GetWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+Task<DataStoreEntity<TData>> GetWithMetadataAsync(
+    Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
     Expression<Func<TData, object>> selectExpression = null);
 ```
 
@@ -261,7 +263,8 @@ var test1 = await store.GetAsync(x => x.Id == "test1");
 var test1WithMetadata = await store.GetWithMetadataAsync(x => x.Id == "test1");
 
 // Get a single entity whose Group is "test" and Timestamp is older than 2019-01-01
-var someOldEntity = await store.GetAsync((x, timestamp) => x.Group == "test" && timestamp < DateTimeOffset.Parse("2019-01-01T00:00:00.000Z"));
+var someOldEntity = await store.GetAsync((x, timestamp) => x.Group == "test" && 
+    timestamp < DateTimeOffset.Parse("2019-01-01T00:00:00.000Z"));
 
 // Get a single entity, but retrieve only the selected properties (Text).
 var test2 = await store.GetAsync(x => x.Id == "test2", x => new { x.Text });
@@ -270,15 +273,23 @@ var test2 = await store.GetAsync(x => x.Id == "test2", x => new { x.Text });
 To find all (or a limited set of) matching entities, use the FindAsync and FindWithMetadataAsync methods:
 
 ```CS
-Task<IList<TData>> FindAsync(Expression<Func<TData, bool>> queryExpression, 
-    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
-Task<IList<TData>> FindAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
-    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+Task<IList<TData>> FindAsync(
+    Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
+Task<IList<TData>> FindAsync(
+    Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
 
-Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, 
-    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
-Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
-    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(
+    Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
+Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(
+    Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
 ```
 
 Examples:
@@ -289,15 +300,18 @@ var test20 = await store.FindAsync(x => x.Group == "test", null, 20);
 
 // Get all "old" entities, retrieve only the Text property, with ETags and Timestamps.
 var oldTime = new DateTimeOffset(2019, 1, 1, 0, 0, 0, TimeSpan.Zero);
-var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "test" && timestamp < oldTime, 
-    x => new { x.Text });
+var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "test" && 
+    timestamp < oldTime, x => new { x.Text });
 ```
 
 To list all/limited number of entities you may use the ListAsync and ListWithMetadataAsync methods:
 
 ```CS
-Task<IList<TData>> ListAsync(Expression<Func<TData, object>> selectExpression = null, int? limit = null);
-Task<IList<DataStoreEntity<TData>>> ListWithMetadataAsync(Expression<Func<TData, object>> selectExpression = null, 
+Task<IList<TData>> ListAsync(
+    Expression<Func<TData, object>> selectExpression = null, 
+    int? limit = null);
+Task<IList<DataStoreEntity<TData>>> ListWithMetadataAsync(
+    Expression<Func<TData, object>> selectExpression = null, 
     int? limit = null);
 ```
 
