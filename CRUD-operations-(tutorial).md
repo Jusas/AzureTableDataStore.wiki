@@ -120,7 +120,7 @@ public class MyEntityType
     [TablePartitionKey]
     public string Group { get; set; }
 
-    public string Value { get; set; }
+    public string Text { get; set; }
 }
 
 
@@ -128,7 +128,7 @@ var myEntity = new MyEntityType()
 {
     Id = "test1",
     Group = "test",
-    Value = "abcdef"
+    Text = "abcdef"
 };
 
 await store.InsertAsync(BatchingMode.None, myEntity);
@@ -141,7 +141,7 @@ var myEntities = Enumerable.Range(0,150).Select(x => new MyEntityType()
 {
     Id = $"test{x}",
     Group = "test",
-    Value = "abcdef"
+    Text = "abcdef"
 }).ToArray();
 
 await store.InsertAsync(BatchingMode.Strong, myEntities);
@@ -161,7 +161,7 @@ public class MyEntityType
     [TablePartitionKey]
     public string Group { get; set; }
 
-    public string Value { get; set; }
+    public string Text { get; set; }
 
     public LargeBlob ImageFile { get; set; }
 }
@@ -170,7 +170,7 @@ var myEntities = Enumerable.Range(0, 150).Select(x => new MyEntityType()
 {
     Id = $"test{x}",
     Group = "test",
-    Value = "abcdef",
+    Text = "abcdef",
     ImageFile = new LargeBlob("default.png", new FileStream("files/default.png", ...), "image/png")
 }).ToArray();
 
@@ -197,7 +197,7 @@ var myEntities = Enumerable.Range(0, 10).Select(x => new MyEntityType()
 {
     Id = $"test{x}",
     Group = "test",
-    Value = $"value {x}",
+    Text = $"value {x}",
     ImageFile = new LargeBlob($"entity.png", new FileStream($"files/entity{x}.png", ...), "image/png")
 }).ToArray();
 
@@ -217,4 +217,22 @@ Task MergeAsync(BatchingMode batchingMode, Expression<Func<TData, object>> selec
     LargeBlobNullBehavior largeBlobNullBehavior = LargeBlobNullBehavior.IgnoreProperty,
     params DataStoreEntity<TData>[] entities);
 ```
+
+So to update the Text and ImageFile properties of some entities, using optimistic concurrency, we'd do:
+
+```CS
+// Returns IList<DataStoreEntity<MyEntityType>>
+var existingEntities = await store.FindWithMetadataAsync(x => x.Id == "test1" || x.Id == "test2);
+
+existingEntities[0].Value.Text = "updated";
+existingEntities[0].Value.ImageFile = new LargeBlob("updated.png", new FileStream(...), "image/png");
+existingEntities[1].Value.Text = "updated";
+existingEntities[1].Value.ImageFile = null;
+
+await store.MergeAsync(BatchingMode.Loose, entity => new { entity.Text, entity.ImageFile }, 
+    LargeBlobNullBehavior.DeleteBlob /* one blob will get deleted */, existingEntities);
+```
+
+So in the above example we updated the Text and ImageFile properties of two entities and effectively deleted the blob of one entity since we set the property to null and called the MergeAsync method with `LargeBlobNullBehavior.DeleteBlob` behavior. We also used the ETags (transparently) to make sure that we applied this update to the specific versions of the entities, i.e. if the entities had been updated in the meanwhile, this operation would fail.
+
 
