@@ -222,7 +222,7 @@ So to update the Text and ImageFile properties of some entities, using optimisti
 
 ```CS
 // Returns IList<DataStoreEntity<MyEntityType>>
-var existingEntities = await store.FindWithMetadataAsync(x => x.Id == "test1" || x.Id == "test2);
+var existingEntities = await store.FindWithMetadataAsync(x => x.Id == "test1" || x.Id == "test2");
 
 existingEntities[0].Value.Text = "updated";
 existingEntities[0].Value.ImageFile = new LargeBlob("updated.png", new FileStream(...), "image/png");
@@ -233,6 +233,63 @@ await store.MergeAsync(BatchingMode.Loose, entity => new { entity.Text, entity.I
     LargeBlobNullBehavior.DeleteBlob /* one blob will get deleted */, existingEntities);
 ```
 
-So in the above example we updated the Text and ImageFile properties of two entities and effectively deleted the blob of one entity since we set the property to null and called the MergeAsync method with `LargeBlobNullBehavior.DeleteBlob` behavior. We also used the ETags (transparently) to make sure that we applied this update to the specific versions of the entities, i.e. if the entities had been updated in the meanwhile, this operation would fail.
+So in the above example we updated the Text and ImageFile properties of two entities and effectively deleted the blob of one entity since we set the property to null and called the MergeAsync method with `LargeBlobNullBehavior.DeleteBlob` behavior (if we had used the `LargeBlobNullBehavior.IgnoreProperty` behavior the null value would have been ignored). We also used the ETags (transparently) to make sure that we applied this update to the specific versions of the entities, i.e. if the entities had been updated in the meanwhile, this operation would fail.
 
+# Retrieving entities
+
+To get a single (or the first returned) entity that matches the query, use the GetAsync/GetWithMetadataAsync methods:
+
+```CS
+Task<TData> GetAsync(Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null);
+Task<TData> GetAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null);
+
+Task<DataStoreEntity<TData>> GetWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null);
+Task<DataStoreEntity<TData>> GetWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null);
+```
+
+Examples:
+
+```CS
+// Get a single entity.
+var test1 = await store.GetAsync(x => x.Id == "test1");
+
+// Get a single entity with Timestamp and ETag.
+var test1WithMetadata = await store.GetWithMetadataAsync(x => x.Id == "test1");
+
+// Get a single entity whose Group is "test" and Timestamp is older than 2019-01-01
+var someOldEntity = await store.GetAsync((x, timestamp) => x.Group == "test" && timestamp < DateTimeOffset.Parse("2019-01-01T00:00:00.000Z"));
+
+// Get a single entity, but retrieve only the selected properties (Text).
+var test2 = await store.GetAsync(x => x.Id == "test2", x => new { x.Text });
+```
+
+To find all (or a limited set of) matching entities, use the FindAsync and FindWithMetadataAsync methods:
+
+```CS
+Task<IList<TData>> FindAsync(Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+Task<IList<TData>> FindAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+
+Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(Expression<Func<TData, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+Task<IList<DataStoreEntity<TData>>> FindWithMetadataAsync(Expression<Func<TData, DateTimeOffset, bool>> queryExpression, 
+    Expression<Func<TData, object>> selectExpression = null, int? limit = null);
+```
+
+Examples:
+
+```CS
+// Get 20 first entities with Group (PartitionKey) "test".
+var test20 = await store.FindAsync(x => x.Group == "test", null, 20);
+
+// Get all "old" entities, retrieve only the Text property, with ETags and Timestamps.
+var oldTime = new DateTimeOffset(2019, 1, 1, 0, 0, 0, TimeSpan.Zero);
+var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "test" && timestamp < oldTime, 
+    x => new { x.Text });
+```
 
