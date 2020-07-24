@@ -107,4 +107,85 @@ public class MyClass
 Task InsertAsync(BatchingMode batchingMode, params TData[] entities);
 ```
 
-Inserts a new 
+Inserts a new entity into table storage (and blobs to blob storage).
+Usage is very simple:
+
+```CS
+
+public class MyEntityType
+{
+    [TableRowKey]
+    public string Id { get; set; }
+
+    [TablePartitionKey]
+    public string Group { get; set; }
+
+    public string Value { get; set; }
+}
+
+
+var myEntity = new MyEntityType() 
+{
+    Id = "test1",
+    Group = "test",
+    Value = "abcdef"
+};
+
+await store.InsertAsync(BatchingMode.None, myEntity);
+```
+
+Now let's say we have 150 entities we need to insert. Now batching starts to become useful:
+
+```CS
+var myEntities = Enumerable.Range(0,150).Select(x => new MyEntityType() 
+{
+    Id = $"test{x}",
+    Group = "test",
+    Value = "abcdef"
+}).ToArray();
+
+await store.InsertAsync(BatchingMode.Strong, myEntities);
+```
+
+What happens here is that the Strong batching mode combines these entities into batches of max 100 entities and there's only one API call made per batch (makes a total of 2 batches) so this is significantly faster than making 150 API calls to table storage.
+
+Let's say our entity has a `LargeBlob` property in it, meaning that each entity's blob will need to be uploaded as well:
+
+
+```CS
+public class MyEntityType
+{
+    [TableRowKey]
+    public string Id { get; set; }
+
+    [TablePartitionKey]
+    public string Group { get; set; }
+
+    public string Value { get; set; }
+
+    public LargeBlob ImageFile { get; set; }
+}
+
+var myEntities = Enumerable.Range(0,150).Select(x => new MyEntityType() 
+{
+    Id = $"test{x}",
+    Group = "test",
+    Value = "abcdef",
+    ImageFile = new LargeBlob("default.png", new FileStream("files/default.png", ...), "image/png")
+}).ToArray();
+
+// We must use loose batching if we want to use any batching here.
+await store.InsertAsync(BatchingMode.Loose, myEntities);
+```
+
+So here we will perform the table insert operations as batched operations, again 2 table API calls will be made but we will also have to make 150 blob storage API calls - one per entity per LargeBlob. Internally each table API call is followed by the related blob API calls and the blob calls will only be made if the parent table operation succeeds. It may also be that some of the blob operations fail for some reason and you'll need to figure out what to do in those cases. But for now, let's just assume everything went ok.
+
+# Replacing entities
+
+So let's assume we have the previous 150 entities with blobs in the storage. Now we want to replace a few of those.
+
+```CS
+Task InsertOrReplaceAsync(BatchingMode batchingMode, params TData[] entities);
+```
+
+As the name implies we may insert or replace entities with this method. Contrary to the InsertAsync method, this one allows replacing existing entities.
