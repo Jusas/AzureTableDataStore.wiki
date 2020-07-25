@@ -46,4 +46,4 @@ This is especially useful mode when you have a lot of entity operations and your
 
 Loose mode combines Table Entities into sub-batches like Strong mode but also allows Blob operations to be performed along with them. This mode is no longer in any meaningful way transactional. Each sub-batch of entities is followed by related blob operations and there is no guarantee that the produced outcome is fully consistent - one or more blob operations could for example fail, while the related Table Entity batch would succeed, leaving some entities potentially in a broken state regarding their blobs.
 
-This mode exists to allow batch operations with data models that contain LargeBlobs (see [LargeBlob](LargeBlobs) but you should be aware of the issues that may come along with it.
+This mode exists to allow batch operations with data models that contain LargeBlobs (see [LargeBlobs](LargeBlobs)) but you should be aware of the issues that may come along with it.
