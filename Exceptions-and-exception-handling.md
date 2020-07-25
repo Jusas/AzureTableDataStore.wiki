@@ -165,7 +165,7 @@ This exception should never be thrown directly; instead other exceptions may hav
 
 The exception holds a reference to the `LargeBlob` instance in the `SourceBlob` property that was the subject of the operation, as well as the entity itself in the `SourceEntity` property that the LargeBlob instance belongs to.
 
-The InnerException hold the exception that caused the failure.
+The InnerException holds the exception that caused the failure.
 
 
 ## AzureTableDataStoreQueryException
