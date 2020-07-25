@@ -14,11 +14,11 @@ Since the TableDataStore needs to support batching operations for more complex c
 
 # Batching modes
 
-## No batching
+## BatchingMode.None
 
 No batching, or `BatchingMode.None` executes all operations separately. Each table operation is followed by related blob operations, if there are any. Table entities are processed individually with one API call per entity, but these calls are made in parallel to a degree. Inefficient for large amounts of operations but generally the simplest case to handle when you're worrying about errors and error handling. Blob operations will only be performed after successful Table operations.
 
-## Strict
+## BatchingMode.Strict
 
 The Strict batching mode equals the Azure Table Storage default batch rules:
 
@@ -33,7 +33,7 @@ If these requirements are not fulfilled, the operation will throw an exception.
 
 You'll generally want to use this when you want to explicit control of your table operations and blobs are not involved.
 
-## Strong
+## BatchingMode.Strong
 
 Basically the same as Strict, but with the big differences that in Strong mode:
 
@@ -42,7 +42,7 @@ Basically the same as Strict, but with the big differences that in Strong mode:
 
 This is especially useful mode when you have a lot of entity operations and your entities are from different partitions. All the heavy lifting gets done automatically. Sub-batches may however fail, so this is no longer a single transaction.
 
-## Loose
+## BatchingMode.Loose
 
 Loose mode combines Table Entities into sub-batches like Strong mode but also allows Blob operations to be performed along with them. This mode is no longer in any meaningful way transactional. Each sub-batch of entities is followed by related blob operations and there is no guarantee that the produced outcome is fully consistent - one or more blob operations could for example fail, while the related Table Entity batch would succeed, leaving some entities potentially in a broken state regarding their blobs.
 
