@@ -46,7 +46,7 @@ catch(AzureTableDataStoreEntityValidationException<MyEntity> e)
 
 A generic exception, when no specific exception type fits the context. These are thrown for example in situations like failing to initialize a table or a blob container, failing to translate a LINQ query expression to a table query, invalid parameters, and generally from all methods before any table or blob operations have occurred. 
 
-The InternalException usually contains the actual source of the issue.
+The InnerException usually contains the actual source of the issue.
 
 ## AzureTableDataStoreSingleOperationException&lt;TData&gt;
 
