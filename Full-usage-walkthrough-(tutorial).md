@@ -48,6 +48,8 @@ Since parallelism is desirable, when we do not use batching and when we do blob 
 
 Additionally if you'd prefer to spot possible issues early you'd want to enable client side validation by setting `UseClientSideValidation` to true. The client side validation validates the entity properties before trying to make any table API calls according to the documented table entity rules and throws an `AzureTableDataStoreEntityValidationException<TData>` if there were any validation issues.
 
+`EntityPropertyConverterOptions` can be changed if the default value of `_` as entity property name delimiter isn't suitable for you (the delimiter character cannot be present in property names).
+
 ```CS
 // This defaults to false
 store.UseClientSideValidation = true;
@@ -64,6 +66,10 @@ store.ParallelTableOperationLimit = 8;
 // be running in parallel).
 // This defaults to 8.
 store.ParallelBlobBatchOperationLimit = 8;
+
+// You can override the property name delimiter.
+store.EntityPropertyConverterOptions = new EntityPropertyConverterOptions() 
+    { PropertyNameDelimiter = "_" };
 ```
 
 # Dependency Injection
