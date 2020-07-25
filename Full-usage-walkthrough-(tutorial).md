@@ -42,6 +42,29 @@ new TableDataStore<MyEntityType>(
 
 ```
 
+# Additional settings and client side validation
+
+Since parallelism is desirable, when we do not use batching and when we do blob operations we try to execute these tasks in parallel. The number of parallel table tasks is limited by the property `ParallelTableOperationLimit` and for blob tasks property `ParallelBlobBatchOperationLimit`.
+
+Additionally if you'd prefer to spot possible issues early you'd want to enable client side validation by setting `UseClientSideValidation` to true. The client side validation validates the entity properties before trying to make any table API calls according to the documented table entity rules and throws an `AzureTableDataStoreEntityValidationException<TData>` if there were any validation issues.
+
+```CS
+// This defaults to false
+store.UseClientSideValidation = true;
+
+// Allows setting how many asynchronous Azure Storage Table operations (sub-batches in 
+// batch inserts/merges, or individual inserts/merges when not using batching) can be 
+// run in parallel per call.
+// This defaults to 8.
+store.ParallelTableOperationLimit = 8;
+
+// Allows setting how many parallel asynchronous Azure Storage Blob operations can be 
+// initiated per a sub-batch of 100 entities (so a maximum of 
+// ParallelTableOperationLimit * ParallelBlobBatchOperationLimit blob operations can 
+// be running in parallel).
+// This defaults to 8.
+store.ParallelBlobBatchOperationLimit = 8;
+```
 
 # Dependency Injection
 
@@ -400,4 +423,13 @@ await store.DeleteAsync(BatchingMode.Loose, someEntities);
 // Find and delete - effectively doing exactly the same thing as above.
 await store.DeleteAsync(BatchingMode.Loose, x => x.Group == "test");
 ```
+
+# Deleting table and blob container
+
+The entire table and the related blob container can be deleted with a single call. This may be useful if you're using tables for temporary storage.
+
+```CS
+await store.DeleteTableAsync(deleteBlobContainer: true);
+```
+
 
