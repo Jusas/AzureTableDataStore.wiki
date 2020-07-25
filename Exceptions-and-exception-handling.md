@@ -16,7 +16,7 @@ This exception is thrown from the constructor if something in the constructor in
 
 ## AzureTableDataStoreEntityValidationException&lt;TData&gt;
 
-This exception is thrown when entity validation fails in insert, replace or merge operations, batched and non-batched.
+This exception is thrown when entity validation fails in insert, replace or merge operations, batched and non-batched, when `UseClientSideValidation` is set to true.
 The `EntityValidationErrors` property is a `Dictionary<TData, List<string>>` that has each entity with validation issues as key and the list of validation issues as value. So from there you can pick the ones that caused the issues.
 
 Example:
