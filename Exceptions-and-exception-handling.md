@@ -12,7 +12,7 @@ This exception will be thrown from the constructor if some required parameter is
 
 ## AzureTableDataStoreConfigurationException
 
-This exception is thrown from the constructor if something in the initialization phase fails.
+This exception is thrown from the constructor if something in the constructor initialization phase fails.
 
 ## AzureTableDataStoreEntityValidationException&lt;TData&gt;
 
