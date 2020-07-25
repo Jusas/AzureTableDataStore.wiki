@@ -49,7 +49,7 @@ The InternalException usually contains the actual source of the issue.
 ## AzureTableDataStoreSingleOperationException&lt;TData&gt;
 
 Represents a failure of a single operation. This is thrown from insert, replace, merge and delete operations when there's only one entity to process.
-The exception contains `Entity` property of type `TData` that holds the reference to the failing entity, and a list of blob operation exceptions, `BlobOperationExceptions` with type `List<AzureTableDataStoreBlobOperationException<TData>>` that holds any blob operation errors if there were any when processing this insert/merge/replace/delete. If the error wasn't a blob operation error, the InnerException usually holds the actual exception that caused the failure.
+The exception contains `Entity` property of type `TData` that holds the reference to the failing entity, and a list of blob operation exceptions, `BlobOperationExceptions` with type `List<AzureTableDataStoreBlobOperationException<TData>>` that holds any blob operation errors if there were any when processing this insert/merge/replace/delete. If the error wasn't a blob operation error (the table operation itself failed for example), the InnerException usually holds the actual exception that caused the failure.
 
 Example:
 
@@ -80,4 +80,29 @@ catch(AzureTableDataStoreSingleOperationException<MyEntity> e)
 }
 ```
 
+## AzureTableDataStoreMultiOperationException&lt;TData&gt;
 
+Represents a failure of one or more operations in a set of multiple non-batched operations. This is thrown from insert, replace, merge and delete operations when multiple entities are given to the method to handle with `BatchingMode.None`.
+
+The exception is effectively a holder for multiple `AzureTableDataStoreSingleOperationException<TData>` exceptions.
+The `SingleOperationExceptions` property holds a list of them.
+
+Example:
+
+```CS
+
+MyEntity[] entities = { ... };
+
+try
+{
+    await store.InsertAsync(BatchingMode.None, entities);
+}
+catch(AzureTableDataStoreMultiOperationException<MyEntity> e)
+{
+    foreach(AzureTableDataStoreSingleOperationException<MyEntity> ex in e.SingleOperationExceptions)
+    {
+        // Handle each exception.
+    }
+}
+
+```
