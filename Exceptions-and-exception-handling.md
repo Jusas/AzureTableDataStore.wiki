@@ -2,6 +2,8 @@
 
 To help the user to figure out what exactly went wrong and to help in taking corrective actions the Exception model tries to throw meaningful and detailed exceptions. Since there are multiple different batching modes and therefore different behavior and different ways for the operations to fail, there are multiple different Exception types. In addition to those, a few general Exception types exist.
 
+This description tries to explain when to expect each type of exception and how to get information out of them.
+
 # General Exception types
 
 ## System.ArgumentNullException
