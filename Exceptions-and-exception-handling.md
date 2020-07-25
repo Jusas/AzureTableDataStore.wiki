@@ -76,9 +76,14 @@ try
 }
 catch(AzureTableDataStoreSingleOperationException<MyEntity> e)
 {
-    LargeBlob blob = e.BlobOperationExceptions[0].SourceBlob; // blob that caused the issue
-    MyEntity ent = e.BlobOperationExceptions[0].SourceEntity; // the parent entity
-    Exception ex = e.InnerException; // Exception "BOOM!"
+    var entityWithIssues = e.Entity; // The entity we were inserting
+    var innerException = e.InnerException; // The exception that blew things up
+    if(e.BlobOperationExceptions.Any()) // this will be true
+    {
+        LargeBlob blob = e.BlobOperationExceptions[0].SourceBlob; // blob that caused the issue
+        MyEntity ent = e.BlobOperationExceptions[0].SourceEntity; // the parent entity
+        Exception ex = e.BlobOperationExceptions[0].InnerException; // Exception "BOOM!"
+    }
 }
 ```
 
