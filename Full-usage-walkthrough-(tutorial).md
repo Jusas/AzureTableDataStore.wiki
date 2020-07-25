@@ -364,9 +364,9 @@ The queries are always entered as LINQ expressions and can handle all the basic 
 The expressions are later converted into filter strings, and not every trick in the book has been covered. Most of the time there should be no issues, but do not attempt anything complex, including but not limited to:
 - `Contains()` operations - strings only support `==`, `!=`, `>`, `>=`, `<`, `<=` operators
 - queries to collections - collections are not supported by Azure Tables and therefore are not searchable
-- The plain boolean expression is not supported (`entity => entity.IsAlive`) while the `!` operator is (`entity => !entity.IsAlive`), for technical reasons (so you'll just have to go with `entity => entity.IsAlive == true`)
+- The plain boolean expression _is not_ supported (`entity => entity.IsAlive`) while the `!` operator _is_ supported (`entity => !entity.IsAlive`) at least for now, for technical reasons (so you'll just have to go with `entity => entity.IsAlive == true`)
 
-Strings can be compared in expressions with the `>`, `>=`, `<`, `<=` operators with the help of the `AsComparable()` string extension. Example of this contained in the below examples.
+Strings can be compared in expressions with the `>`, `>=`, `<`, `<=` operators with the help of the `AsComparable()` string extension. Example of this is shown in the examples below.
 
 ```CS
 // Example entity type.
@@ -405,7 +405,7 @@ await store.FindAsync(entity => entity.MyLong > 5 &&
 await store.FindAsync(entity => entity.MySubClass.MyValue == "Hello" || !entity.MyBool);
 
 // Can use lt, lte, gt, gte operators with AsComparable()
-await store.FindAsync(entity => entity.MyStringValue.AsComparable() > "Hello");
+await store.FindAsync(entity => entity.MyStringValue.AsComparable() > "Hello".AsComparable());
 
 // DateTimeOffsets can be used.
 var past = new DateTimeOffset(1999, 1, 1, 0, 0, 0, TimeSpan.Zero);
