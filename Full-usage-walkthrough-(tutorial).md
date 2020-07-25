@@ -337,6 +337,78 @@ var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "te
     timestamp < oldTime, x => new { x.Text });
 ```
 
+### Query examples
+
+The queries are always entered as LINQ expressions and can handle all the basic operators: The operators `==`, `!=`, `>`, `>=`, `<`, `<=` and `!` are supported. They can be combined with parenthesis to combine more complex conditions. Additionally the expressions allow for a separate `DateTimeOffset` parameter which represents the entity's Timestamp.
+
+The expressions are later converted into filter strings, and not every trick in the book has been covered. Most of the time there should be no issues, but do not attempt anything complex, including but not limited to:
+- `Contains()` operations - strings only support `==`, `!=`, `>`, `>=`, `<`, `<=` operators
+- queries to collections - collections are not supported by Azure Tables and therefore are not searchable
+- The plain boolean expression is not supported (`entity => entity.IsAlive`) while the `!` operator is (`entity => !entity.IsAlive`), for technical reasons (so you'll just have to go with `entity => entity.IsAlive == true`)
+
+Strings can be compared in expressions with the `>`, `>=`, `<`, `<=` operators with the help of the `AsComparable()` string extension. Example of this contained in the below examples.
+
+```CS
+// Example entity type.
+public class MyLittleEntity
+{
+    [TableRowKey]
+    public string MyEntityId { get; set; }
+    [TablePartitionKey]
+    public string MyEntityPartitionKey { get; set; }
+
+    public string MyStringValue { get; set; }
+    public List<string> MyListOfStrings { get; set; }
+    public DateTime MyDate { get; set; }
+    public Guid MyGuid { get; set; }
+    public long MyLong { get; set; }
+    public int MyInt { get; set; }
+    public bool MyBool { get; set; }
+    public byte[] MyBytes { get; set; }
+    public EntitySubClass MySubClass { get; set; }
+    public Dictionary<string, EntitySubClass> MyDictionaryOfSubClasses { get; set; }
+    public LargeBlob MyLargeBlob { get; set; }
+}
+
+public class EntitySubClass
+{
+    public string MyValue { get; set; }
+}
+
+// Example expressions:
+
+await store.GetAsync(entity => entity.MyEntityId == "123" && entity.MyEntityPartitionKey == "items");
+
+await store.FindAsync(entity => entity.MyLong > 5 && 
+    (entity.MyInt == 0 || entity.MyDate > DateTime.UtcNow));
+
+await store.FindAsync(entity => entity.MySubClass.MyValue == "Hello" || !entity.MyBool);
+
+// Can use lt, lte, gt, gte operators with AsComparable()
+await store.FindAsync(entity => entity.MyStringValue.AsComparable() > "Hello");
+
+// DateTimeOffsets can be used.
+var past = new DateTimeOffset(1999, 1, 1, 0, 0, 0, TimeSpan.Zero);
+await store.FindAsync( (entity, timestamp) => entity.MyLong < 99 && timestamp < past );
+
+
+
+// Things that may seem valid but will not work:
+
+// Invalid: collections are not supported in queries and are serialized into strings in table rows
+await store.FindAsync(entity => entity.MyDictionaryOfSubClasses["one"].MyValue == "foo");
+
+// Invalid: table storage does not support this
+await store.FindAsync(entity => entity.MyStringValue.Contains("a"));
+
+// Invalid: no operator present, unable to interpret, use entity.MyBool == true
+await store.FindAsync(entity => entity.MyBool);
+
+// Invalid: LargeBlobs are not stored in separate properties, instead they're serialized
+// into a single JSON string, and therefore cannot be used in queries.
+await store.FindAsync(entity => entity.MyLargeBlob.Filename == "image.jpg");
+```
+
 ## List
 
 To list all/limited number of entities you may use the ListAsync and ListWithMetadataAsync methods:
