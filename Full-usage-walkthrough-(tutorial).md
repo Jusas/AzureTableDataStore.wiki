@@ -264,6 +264,26 @@ await store.MergeAsync(BatchingMode.Loose, entity => new { entity.Text, entity.I
 
 So in the above example we updated the Text and ImageFile properties of two entities and effectively deleted the blob of one entity since we set the property to null and called the MergeAsync method with `LargeBlobNullBehavior.DeleteBlob` behavior (if we had used the `LargeBlobNullBehavior.IgnoreProperty` behavior the null value would have been ignored). We also used the ETags (transparently) to make sure that we applied this update to the specific versions of the entities, i.e. if the entities had been updated in the meanwhile, this operation would fail.
 
+## Select expressions
+
+The Merge operations allow a select expression that chooses which properties of the entity are to be merged (akin to a patch operation). This expression can be left as null, in which case all properties are updated. **If not, an expression returning a new anonymous object is expected**. This is perhaps not the optimal way, but was selected on the basis of not needing to type property names as strings.
+
+So a valid merge select expression will look like:
+
+```CS
+entity => new 
+{
+    entity.MyInt,
+    entity.MyStringValue,
+    entity.MySubObject.MySomeValue,
+    entity.MySubObject.MyOtherValue,
+    entity.MyLargeBlob
+}
+```
+
+**Note:** if you have object properties (a class with properties), it is not enough to just select the parent object: the expression must contain the exact properties that are being selected, i.e. in the above case `entity.MySubObject` is not enough and would not include `entity.MySubObject.MySomeValue` and `entity.MySubObject.MyOtherValue`.
+
+
 # Retrieving entities
 
 ## Get
