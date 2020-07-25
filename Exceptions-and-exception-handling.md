@@ -157,6 +157,7 @@ catch(AzureTableDataStoreBatchedOperationException<MyEntity> e)
         }
     }
 }
+```
 
 ## AzureTableDataStoreBlobOperationException&lt;TData&gt;
 
