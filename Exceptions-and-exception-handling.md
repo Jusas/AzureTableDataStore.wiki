@@ -151,4 +151,15 @@ catch(AzureTableDataStoreBatchedOperationException<MyEntity> e)
     }
 }
 
-```
+## AzureTableDataStoreBlobOperationException&lt;TData&gt;
+
+This exception should never be thrown directly; instead other exceptions may have collections of these inside them. These are thrown within TableDataStore when a blob storage operation fails.
+
+The exception holds a reference to the `LargeBlob` instance in the `SourceBlob` property that was the subject of the operation, as well as the entity itself in the `SourceEntity` property that the LargeBlob instance belongs to.
+
+The InnerException hold the exception that caused the failure.
+
+
+## AzureTableDataStoreQueryException
+
+This exception represents a failure while executing or preparing to execute a query. The InnerException property holds the real reason for the failure. Issues like failing to translate the LINQ query expression to a table filter can cause this, as well as any issues with the table storage itself.
