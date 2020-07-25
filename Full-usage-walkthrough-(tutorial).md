@@ -260,6 +260,8 @@ So in the above example we updated the Text and ImageFile properties of two enti
 
 # Retrieving entities
 
+## Get
+
 To get a single (or the first returned) entity that matches the query, use the GetAsync/GetWithMetadataAsync methods:
 
 ```CS
@@ -292,6 +294,8 @@ var someOldEntity = await store.GetAsync((x, timestamp) => x.Group == "test" &&
 // Get a single entity, but retrieve only the selected properties (Text).
 var test2 = await store.GetAsync(x => x.Id == "test2", x => new { x.Text });
 ```
+
+## Find
 
 To find all (or a limited set of) matching entities, use the FindAsync and FindWithMetadataAsync methods:
 
@@ -327,6 +331,8 @@ var oldOnes = await store.FindWithMetadataAsync((x, timestamp) => x.Group == "te
     timestamp < oldTime, x => new { x.Text });
 ```
 
+## List
+
 To list all/limited number of entities you may use the ListAsync and ListWithMetadataAsync methods:
 
 ```CS
@@ -344,6 +350,8 @@ Example:
 // Gets ALL the entities in the table.
 var entities = await ListAsync();
 ```
+
+## Enumerate
 
 Lastly if you wish to "enumerate" through entities, page by page, the EnumerateWithMetadataAsync methods will allow you to do that:
 
