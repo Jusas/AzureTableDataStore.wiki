@@ -104,5 +104,51 @@ catch(AzureTableDataStoreMultiOperationException<MyEntity> e)
         // Handle each exception.
     }
 }
+```
+
+## AzureTableDataStoreBatchedOperationException&lt;TData&gt;
+
+Represents a failure within a batched operation. Thrown when there's an error stemming from table operations or blob operations or data serialization while processing batch/sub-batches of entities. Thrown when selected batching mode is `BatchingMode.Strict`, `BatchingMode.Strong` and `BatchingMode.Loose`.
+
+The exception is an aggregate of multiple exceptions. The `BatchExceptionContexts` property contains a list of structures of type `BatchExceptionContext<TData>` that contain details of each sub-batch failures (for clarification: for example, a batch request of 150 entities gets split to 2 sub-batches because a table API batch call may only contain max 100 entities, so there is one BatchExceptionContext per sub-batch making it a total of 2 in this case).
+
+Each BatchExceptionContext instance holds the list of entities that were contained in that batch in the property `BatchEntities`, then also the table operation exception if there was one in the `TableOperationException` property, a list of raised `AzureTableDataStoreBlobOperationException<TData>` exceptions in the property `BlobOperationExceptions` and finally in the case of serialization issues, the failing entity in the `CurrentEntity` property.
+
+Example:
+
+```CS
+// Let's imagine that we have 150 entities here, of which many
+// will have issues and both sub-batches will fail.
+MyEntity[] entities = { ... };
+
+try
+{
+    await store.InsertAsync(BatchingMode.Strong, entities);
+}
+catch(AzureTableDataStoreBatchedOperationException<MyEntity> e)
+{
+    // Top level failure information
+    _logger.Log(e.Message);
+    _logger.Log(e.InnerException);
+
+    // Contexts hold sub-batch level information
+    foreach(BatchExceptionContext<MyEntity> batchContext in e.BatchExceptionContexts)
+    {
+        _logger.Log("This batch of entities had insert issues: " +
+            string.Join(",", batchContext.BatchEntities.Select(x => x.Id));
+
+        if(batchContext.TableOperationException != null)
+            _logger.Log("The batch insertion table operation failed: " +
+                batchContext.TableOperationException.Message;
+
+        if(batchContext.BlobOperationExceptions.Any())
+        {
+            var errorMessages = batchContext.BlobOperationExceptions.Select(x => 
+                $"Entity id {x.SourceEntity.Id} blob operation for {x.SourceBlob.Filename} had an exception: " +
+                x.InnerException.Message);
+            _logger.Log(string.Join(";", errorMessages));
+        }
+    }
+}
 
 ```
